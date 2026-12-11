@@ -457,35 +457,6 @@
         }
       },
       {
-        "component": "select",
-        "name": "backgroundTheme",
-        "label": "Background Theme",
-        "valueType": "string",
-        "value": "light",
-        "options": [
-          {
-            "name": "Light",
-            "value": "light"
-          },
-          {
-            "name": "Dark",
-            "value": "dark"
-          },
-          {
-            "name": "Blue",
-            "value": "blue"
-          }
-        ],
-        "condition": {
-          "===": [
-            {
-              "var": "variant"
-            },
-            "banner"
-          ]
-        }
-      },
-      {
         "component": "text",
         "name": "bannerCtaText",
         "label": "CTA Label",
@@ -512,6 +483,35 @@
             "banner"
           ]
         }
+      },
+      {
+        "component": "select",
+        "name": "backgroundColor",
+        "label": "Background Color",
+        "valueType": "string",
+        "value": "white",
+        "options": [
+          {
+            "name": "White",
+            "value": "white"
+          },
+          {
+            "name": "Light Gray",
+            "value": "light-gray"
+          },
+          {
+            "name": "Dark Blue",
+            "value": "dark-blue"
+          },
+          {
+            "name": "Light Blue",
+            "value": "light-blue"
+          },
+          {
+            "name": "Black",
+            "value": "black"
+          }
+        ]
       }
     ]
   },

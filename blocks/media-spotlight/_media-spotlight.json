@@ -16,7 +16,8 @@
               "imageDescription": "<p>Explore our latest products and innovations.</p>",
               "imageAlt": "Featured product image",
               "imageCtaText": "Learn More",
-              "imageCtaUrl": "/services"
+              "imageCtaUrl": "/services",
+              "backgroundColor": "white"
             }
           }
         }
@@ -57,7 +58,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -70,7 +73,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -83,7 +88,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -96,7 +103,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -108,7 +117,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -120,7 +131,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "image"
             ]
           }
@@ -133,7 +146,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "video"
             ]
           }
@@ -146,7 +161,9 @@
           "multi": false,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "video"
             ]
           }
@@ -159,7 +176,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "video"
             ]
           }
@@ -171,7 +190,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "video"
             ]
           }
@@ -183,7 +204,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "video"
             ]
           }
@@ -196,7 +219,9 @@
           "required": true,
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "banner"
             ]
           }
@@ -208,34 +233,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
-              "banner"
-            ]
-          }
-        },
-        {
-          "component": "select",
-          "name": "backgroundTheme",
-          "label": "Background Theme",
-          "valueType": "string",
-          "value": "light",
-          "options": [
-            {
-              "name": "Light",
-              "value": "light"
-            },
-            {
-              "name": "Dark",
-              "value": "dark"
-            },
-            {
-              "name": "Blue",
-              "value": "blue"
-            }
-          ],
-          "condition": {
-            "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "banner"
             ]
           }
@@ -247,7 +247,9 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "banner"
             ]
           }
@@ -259,10 +261,41 @@
           "valueType": "string",
           "condition": {
             "===": [
-              { "var": "variant" },
+              {
+                "var": "variant"
+              },
               "banner"
             ]
           }
+        },
+        {
+          "component": "select",
+          "name": "backgroundColor",
+          "label": "Background Color",
+          "valueType": "string",
+          "value": "white",
+          "options": [
+            {
+              "name": "White",
+              "value": "white"
+            },
+            {
+              "name": "Light Gray",
+              "value": "light-gray"
+            },
+            {
+              "name": "Dark Blue",
+              "value": "dark-blue"
+            },
+            {
+              "name": "Light Blue",
+              "value": "light-blue"
+            },
+            {
+              "name": "Black",
+              "value": "black"
+            }
+          ]
         }
       ]
     }

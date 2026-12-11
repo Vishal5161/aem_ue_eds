@@ -187,7 +187,8 @@
                   "imageDescription": "<p>Explore our latest products and innovations.</p>",
                   "imageAlt": "Featured product image",
                   "imageCtaText": "Learn More",
-                  "imageCtaUrl": "/services"
+                  "imageCtaUrl": "/services",
+                  "backgroundColor": "white"
                 }
               }
             }

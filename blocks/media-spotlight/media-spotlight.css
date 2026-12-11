@@ -1,4 +1,5 @@
 
+/* Main block */
 .media-spotlight {
   width: 100%;
   padding: 100px 24px;
@@ -6,6 +7,7 @@
   border-radius: 12px;
 }
 
+/* Image and video layout */
 .media-spotlight-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -15,6 +17,33 @@
   margin: 0 auto;
 }
 
+/* Background colors */
+.media-spotlight.bg-white {
+  background-color: #ffffff;
+  color: #222222;
+}
+
+.media-spotlight.bg-light-gray {
+  background-color: #f4f6f8;
+  color: #222222;
+}
+
+.media-spotlight.bg-dark-blue {
+  background-color: #202b38;
+  color: #ffffff;
+}
+
+.media-spotlight.bg-light-blue {
+  background-color: #eaf4ff;
+  color: #222222;
+}
+
+.media-spotlight.bg-black {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+/* Media container */
 .media-spotlight-media {
   width: 100%;
   overflow: hidden;
@@ -32,37 +61,61 @@
   object-fit: cover;
 }
 
+/* Copy container */
 .media-spotlight-copy {
   min-width: 0;
 }
 
+/* Heading styles */
 .media-spotlight-heading h1,
 .media-spotlight-heading h2,
 .media-spotlight-heading h3 {
   margin: 0 0 20px;
 }
 
+/* Description styles */
 .media-spotlight-description p {
   line-height: 1.7;
   margin: 0 0 24px;
 }
 
+/* CTA button */
 .media-spotlight .button,
 .media-spotlight-play {
   display: inline-block;
   padding: 12px 24px;
   border-radius: 4px;
   background: #005eb8;
-  color: #fff;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 
+.media-spotlight .button:hover,
+.media-spotlight-play:hover {
+  background: #004b93;
+}
+
+/* CTA contrast on dark backgrounds */
+.media-spotlight.bg-dark-blue .button,
+.media-spotlight.bg-black .button {
+  background: #ffffff;
+  color: #075da8;
+}
+
+.media-spotlight.bg-dark-blue .button:hover,
+.media-spotlight.bg-black .button:hover {
+  background: #e5e5e5;
+}
+
+/* Video play button */
 .media-spotlight-play::before {
   content: "▶";
   margin-right: 8px;
 }
 
+/* Banner variant */
 .media-spotlight.variant-banner {
   padding: 72px 32px;
   text-align: center;
@@ -73,27 +126,7 @@
   margin: 0 auto;
 }
 
-.media-spotlight.theme-light {
-  background: #f4f6f8;
-  color: #222;
-}
-
-.media-spotlight.theme-dark {
-  background: #202b38;
-  color: #fff;
-}
-
-.media-spotlight.theme-blue {
-  background: #075da8;
-  color: #fff;
-}
-
-.media-spotlight.theme-dark .button,
-.media-spotlight.theme-blue .button {
-  background: #fff;
-  color: #075da8;
-}
-
+/* Responsive layout */
 @media (max-width: 768px) {
   .media-spotlight {
     padding: 32px 20px;
