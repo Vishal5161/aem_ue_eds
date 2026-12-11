@@ -1,47 +1,100 @@
 
-function getText(element) {
-  return element?.textContent?.trim() || '';
+export default function decorate(block) {
+  // 1. Read the selected variant.
+  const variant = getRowText(block, 0).toLowerCase() || 'image';
+
+  // 2. Extract all authored values before removing original rows.
+  const fields = {
+    image: getRowImage(block, 1),
+
+    // Image variant
+    heading: getRowHTML(block, 2),
+    description: getRowHTML(block, 3),
+    ctaText: getRowText(block, 4),
+    ctaUrl: getRowLink(block, 5) || getRowText(block, 5),
+
+    // Video variant
+    poster: getRowImage(block, 6),
+    videoHeading: getRowHTML(block, 7),
+    videoDescription: getRowHTML(block, 8),
+    videoUrl: getRowLink(block, 9) || getRowText(block, 9),
+    playLabel: getRowText(block, 10),
+
+    // Banner variant
+    bannerHeading: getRowHTML(block, 11),
+    bannerDescription: getRowHTML(block, 12),
+    theme: getRowText(block, 13).toLowerCase(),
+    bannerCtaText: getRowText(block, 14),
+    bannerCtaUrl: getRowLink(block, 15) || getRowText(block, 15),
+  };
+
+  // 3. Remove original authored rows.
+  block.replaceChildren();
+
+  // 4. Apply block and variant classes.
+  block.classList.add('media-spotlight', `variant-${variant}`);
+
+  // 5. Apply theme if one has been authored.
+  if (fields.theme) {
+    block.classList.add(`theme-${fields.theme}`);
+  }
+
+  // 6. Render the selected variant.
+  switch (variant) {
+    case 'image':
+      renderImageVariant(block, fields);
+      break;
+
+    case 'video':
+      fields.heading = fields.videoHeading;
+      fields.description = fields.videoDescription;
+      renderVideoVariant(block, fields);
+      break;
+
+    case 'banner':
+      fields.heading = fields.bannerHeading;
+      fields.description = fields.bannerDescription;
+      fields.ctaText = fields.bannerCtaText;
+      fields.ctaUrl = fields.bannerCtaUrl;
+      renderBannerVariant(block, fields);
+      break;
+
+    default:
+      block.textContent = `Unsupported Media Spotlight variant: ${variant}`;
+  }
 }
 
-function getLink(element) {
-  return element?.querySelector('a')?.getAttribute('href')
-    || element?.textContent?.trim()
-    || '';
+function getRow(block, index) {
+  return block.children[index] || null;
 }
 
-function getImage(element) {
-  return element?.querySelector('picture img')
-    || element?.querySelector('img');
+function getRowText(block, index) {
+  return getRow(block, index)?.textContent?.trim() || '';
 }
 
-function getField(block, name) {
-  return block.querySelector(`[data-aue-prop="${name}"]`)
-    || block.querySelector(`[data-field="${name}"]`);
+function getRowHTML(block, index) {
+  const row = getRow(block, index);
+  const cell = row?.firstElementChild;
+  return cell?.innerHTML?.trim() || '';
 }
 
-function createElement(tag, className, content) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (content !== undefined) element.textContent = content;
+function getRowLink(block, index) {
+  const row = getRow(block, index);
+  const link = row?.querySelector('a');
+  return link?.getAttribute('href') || '';
+}
+
+function getRowImage(block, index) {
+  const row = getRow(block, index);
+  const picture = row?.querySelector('picture');
+  return picture?.cloneNode(true) || null;
+}
+
+function createContent(html, className) {
+  const element = document.createElement('div');
+  element.className = className;
+  element.innerHTML = html;
   return element;
-}
-
-function createHeading(html) {
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = html || '';
-  const heading = wrapper.querySelector('h1, h2, h3, h4, h5, h6');
-
-  if (heading) return heading;
-
-  const fallback = document.createElement('h2');
-  fallback.textContent = getText(wrapper);
-  return fallback;
-}
-
-function createDescription(html) {
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = html || '';
-  return wrapper;
 }
 
 function createCTA(label, url) {
@@ -54,109 +107,71 @@ function createCTA(label, url) {
   return link;
 }
 
-function renderImageVariant(block, fields) {
-  const section = createElement('div', 'media-spotlight-content');
-  const media = createElement('div', 'media-spotlight-media');
+function createMedia(picture) {
+  const media = document.createElement('div');
+  media.className = 'media-spotlight-media';
 
-  const image = getImage(fields.image);
-  if (image) {
-    const picture = image.closest('picture');
-    media.append(picture ? picture.cloneNode(true) : image.cloneNode(true));
+  if (picture) {
+    media.append(picture);
   }
 
-  const content = createElement('div', 'media-spotlight-copy');
+  return media;
+}
 
-  content.append(createHeading(fields.heading));
-  content.append(createDescription(fields.description));
+function createCopy(heading, description) {
+  const copy = document.createElement('div');
+  copy.className = 'media-spotlight-copy';
+
+  copy.append(createContent(heading, 'media-spotlight-heading'));
+  copy.append(createContent(description, 'media-spotlight-description'));
+
+  return copy;
+}
+
+function renderImageVariant(block, fields) {
+  const layout = document.createElement('div');
+  layout.className = 'media-spotlight-content';
+
+  const media = createMedia(fields.image);
+  const copy = createCopy(fields.heading, fields.description);
 
   const cta = createCTA(fields.ctaText, fields.ctaUrl);
-  if (cta) content.append(cta);
+  if (cta) copy.append(cta);
 
-  section.append(media, content);
-  block.append(section);
+  layout.append(media, copy);
+  block.append(layout);
 }
 
 function renderVideoVariant(block, fields) {
-  const section = createElement('div', 'media-spotlight-content');
-  const media = createElement('div', 'media-spotlight-media');
+  const layout = document.createElement('div');
+  layout.className = 'media-spotlight-content';
 
-  const poster = getImage(fields.poster);
-  if (poster) {
-    const picture = poster.closest('picture');
-    media.append(picture ? picture.cloneNode(true) : poster.cloneNode(true));
-  }
-
-  const content = createElement('div', 'media-spotlight-copy');
-  content.append(createHeading(fields.heading));
-  content.append(createDescription(fields.description));
+  const media = createMedia(fields.poster);
+  const copy = createCopy(fields.heading, fields.description);
 
   if (fields.videoUrl) {
-    const videoLink = createElement(
-      'a',
-      'media-spotlight-play',
-      fields.playLabel || 'Watch Video',
-    );
+    const videoLink = document.createElement('a');
+    videoLink.className = 'media-spotlight-play';
     videoLink.href = fields.videoUrl;
     videoLink.target = '_blank';
     videoLink.rel = 'noopener noreferrer';
-    content.append(videoLink);
+    videoLink.textContent = fields.playLabel || 'Watch Video';
+    copy.append(videoLink);
   }
 
-  section.append(media, content);
-  block.append(section);
+  layout.append(media, copy);
+  block.append(layout);
 }
 
 function renderBannerVariant(block, fields) {
-  block.classList.add(`theme-${fields.theme || 'light'}`);
+  const content = document.createElement('div');
+  content.className = 'media-spotlight-banner-content';
 
-  const content = createElement('div', 'media-spotlight-banner-content');
-
-  content.append(createHeading(fields.heading));
-  content.append(createDescription(fields.description));
+  content.append(createContent(fields.heading, 'media-spotlight-heading'));
+  content.append(createContent(fields.description, 'media-spotlight-description'));
 
   const cta = createCTA(fields.ctaText, fields.ctaUrl);
   if (cta) content.append(cta);
 
   block.append(content);
-}
-
-export default function decorate(block) {
-  const variant = getText(getField(block, 'variant')) || 'image';
-
-  const fields = {
-    image: getField(block, 'image'),
-    poster: getField(block, 'posterImage'),
-    heading: '',
-    description: '',
-    ctaText: '',
-    ctaUrl: '',
-    videoUrl: getText(getField(block, 'videoUrl')),
-    playLabel: getText(getField(block, 'playButtonLabel')),
-    theme: getText(getField(block, 'backgroundTheme')),
-  };
-
-  if (variant === 'image') {
-    fields.heading = getText(getField(block, 'imageHeading'));
-    fields.description = getText(getField(block, 'imageDescription'));
-    fields.ctaText = getText(getField(block, 'imageCtaText'));
-    fields.ctaUrl = getLink(getField(block, 'imageCtaUrl'));
-  } else if (variant === 'video') {
-    fields.heading = getText(getField(block, 'videoHeading'));
-    fields.description = getText(getField(block, 'videoDescription'));
-  } else if (variant === 'banner') {
-    fields.heading = getText(getField(block, 'bannerHeading'));
-    fields.description = getText(getField(block, 'bannerDescription'));
-    fields.ctaText = getText(getField(block, 'bannerCtaText'));
-    fields.ctaUrl = getLink(getField(block, 'bannerCtaUrl'));
-  }
-
-  block.classList.add('media-spotlight', `variant-${variant}`);
-
-  if (variant === 'image') {
-    renderImageVariant(block, fields);
-  } else if (variant === 'video') {
-    renderVideoVariant(block, fields);
-  } else if (variant === 'banner') {
-    renderBannerVariant(block, fields);
-  }
 }

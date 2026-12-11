@@ -1,14 +1,14 @@
 
 .media-spotlight {
   width: 100%;
-  padding: 48px 24px;
+  padding: 100px 24px;
   box-sizing: border-box;
   border-radius: 12px;
 }
 
 .media-spotlight-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 48px;
   max-width: 1200px;
@@ -32,20 +32,19 @@
   object-fit: cover;
 }
 
-.media-spotlight-copy h1,
-.media-spotlight-copy h2,
-.media-spotlight-copy h3,
-.media-spotlight-banner-content h1,
-.media-spotlight-banner-content h2,
-.media-spotlight-banner-content h3 {
-  margin-top: 0;
-  margin-bottom: 20px;
+.media-spotlight-copy {
+  min-width: 0;
 }
 
-.media-spotlight-copy p,
-.media-spotlight-banner-content p {
+.media-spotlight-heading h1,
+.media-spotlight-heading h2,
+.media-spotlight-heading h3 {
+  margin: 0 0 20px;
+}
+
+.media-spotlight-description p {
   line-height: 1.7;
-  margin-bottom: 24px;
+  margin: 0 0 24px;
 }
 
 .media-spotlight .button,
