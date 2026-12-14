@@ -28,6 +28,12 @@ const fields = {
   backgroundColor: getRowText(block, 15).toLowerCase(),
 };
 
+console.log('Banner CTA Debug:', {
+  variant,
+  bannerCtaText: fields.bannerCtaText,
+  bannerCtaUrl: fields.bannerCtaUrl,
+});
+
   // Remove original authored rows after extracting values.
   block.replaceChildren();
 
@@ -79,9 +85,13 @@ function getRowHTML(block, index) {
 // Get link URL from a row.
 function getRowLink(block, index) {
   const row = getRow(block, index);
-  const link = row?.querySelector('a');
 
-  return link?.getAttribute('href') || '';
+  if (!row) return '';
+
+  const link = row.querySelector('a');
+
+  return link?.getAttribute('href')?.trim()
+    || row.textContent.trim();
 }
 
 // Get image from a row.
@@ -105,12 +115,19 @@ function createContent(html, className) {
 
 // Create CTA button.
 function createCTA(text, url) {
-  if (!text || !url) return null;
+  if (!text?.trim() || !url?.trim()) {
+    console.warn('Media Spotlight CTA missing:', {
+      text,
+      url,
+    });
+    return null;
+  }
 
   const link = document.createElement('a');
-  link.className = 'button';
-  link.href = url;
-  link.textContent = text;
+
+  link.className = 'button media-spotlight-cta';
+  link.href = url.trim();
+  link.textContent = text.trim();
 
   return link;
 }
