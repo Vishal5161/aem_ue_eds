@@ -117,5 +117,10 @@
       ]
     }
   ],
-  "filters": []
+  "filters": [{
+    "id": "product-feature",
+    "components": [
+      "product-feature"
+    ]
+  }]
 }

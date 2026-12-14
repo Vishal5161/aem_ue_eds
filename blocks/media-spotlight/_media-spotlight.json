@@ -300,5 +300,10 @@
       ]
     }
   ],
-  "filters": []
+  "filters": [{
+    "id": "media-spotlight",
+    "components": [
+      "media-spotlight"
+    ]
+  }]
 }

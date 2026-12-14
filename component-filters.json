@@ -16,8 +16,8 @@
       "cards",
       "columns",
       "fragment",
-      "media-spotlight",
-      "product-feature"
+      "product-feature",
+      "media-spotlight"
     ]
   },
   {
@@ -39,6 +39,18 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "media-spotlight",
+    "components": [
+      "media-spotlight"
+    ]
+  },
+  {
+    "id": "product-feature",
+    "components": [
+      "product-feature"
     ]
   }
 ]
