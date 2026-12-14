@@ -1,34 +1,30 @@
 
 export default function decorate(block) {
+  console.log('BEFORE DECORATION:', block.innerHTML);
   // Read the selected variant.
   const variant = getRowText(block, 0).toLowerCase() || 'image';
 
-  // Extract all authored values before removing the original rows.
-  const fields = {
-    // Image variant
-    image: getRowImage(block, 1),
-    imageAlt: getRowText(block, 2),
-    imageHeading: getRowHTML(block, 3),
-    imageDescription: getRowHTML(block, 4),
-    imageCtaText: getRowText(block, 5),
-    imageCtaUrl: getRowLink(block, 6) || getRowText(block, 6),
+const fields = {
+  image: getRowImage(block, 1),
+imageHeading: getRowHTML(block, 2),
+imageDescription: getRowHTML(block, 3),
+imageCtaText: getRowText(block, 4),
+imageCtaUrl: getRowLink(block, 5),
+backgroundColor: getRowText(block, 14).toLowerCase(),
 
-    // Video variant
-    videoUrl: getRowText(block, 7),
-    posterImage: getRowImage(block, 8),
-    videoHeading: getRowHTML(block, 9),
-    videoDescription: getRowHTML(block, 10),
-    playButtonLabel: getRowText(block, 11),
+  videoUrl: getRowText(block, 7),
+  posterImage: getRowImage(block, 8),
+  videoHeading: getRowHTML(block, 9),
+  videoDescription: getRowHTML(block, 10),
+  playButtonLabel: getRowText(block, 11),
 
-    // Banner variant
-    bannerHeading: getRowHTML(block, 12),
-    bannerDescription: getRowHTML(block, 13),
-    bannerCtaText: getRowText(block, 14),
-    bannerCtaUrl: getRowLink(block, 15) || getRowText(block, 15),
+  bannerHeading: getRowHTML(block, 12),
+  bannerDescription: getRowHTML(block, 13),
+  bannerCtaText: getRowText(block, 14),
+  bannerCtaUrl: getRowLink(block, 15),
 
-    // Shared background color
-    backgroundColor: getRowText(block, 16).toLowerCase(),
-  };
+  backgroundColor: getRowText(block, 15).toLowerCase(),
+};
 
   // Remove original authored rows after extracting values.
   block.replaceChildren();
@@ -106,14 +102,13 @@ function createContent(html, className) {
 }
 
 // Create CTA button.
-function createCTA(label, url) {
-  if (!label || !url) return null;
+function createCTA(text, url) {
+  if (!text || !url) return null;
 
   const link = document.createElement('a');
-
   link.className = 'button';
   link.href = url;
-  link.textContent = label;
+  link.textContent = text;
 
   return link;
 }
