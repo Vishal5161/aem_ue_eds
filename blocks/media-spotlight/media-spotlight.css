@@ -141,3 +141,30 @@
     padding: 44px 20px;
   }
 }
+
+.media-spotlight-player,
+.media-spotlight-iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+}
+
+.media-spotlight-player {
+  height: auto;
+  background: #000;
+}
+
+.media-spotlight-iframe {
+  height: auto;
+  min-height: 300px;
+  background: #000;
+}
+
+@media (max-width: 768px) {
+  .media-spotlight-player,
+  .media-spotlight-iframe {
+    min-height: 220px;
+  }
+}

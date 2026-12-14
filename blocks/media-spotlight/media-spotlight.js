@@ -1,28 +1,30 @@
 
 export default function decorate(block) {
-  console.log('BEFORE DECORATION:', block.innerHTML);
   // Read the selected variant.
   const variant = getRowText(block, 0).toLowerCase() || 'image';
 
 const fields = {
+  // Image fields
   image: getRowImage(block, 1),
-imageHeading: getRowHTML(block, 2),
-imageDescription: getRowHTML(block, 3),
-imageCtaText: getRowText(block, 4),
-imageCtaUrl: getRowLink(block, 5),
-backgroundColor: getRowText(block, 14).toLowerCase(),
+  imageHeading: getRowHTML(block, 2),
+  imageDescription: getRowHTML(block, 3),
+  imageCtaText: getRowText(block, 4),
+  imageCtaUrl: getRowLink(block, 5),
 
-  videoUrl: getRowText(block, 7),
-  posterImage: getRowImage(block, 8),
-  videoHeading: getRowHTML(block, 9),
-  videoDescription: getRowHTML(block, 10),
-  playButtonLabel: getRowText(block, 11),
+  // Video fields
+  videoUrl: getRowLink(block, 6) || getRowText(block, 6),
+  posterImage: getRowImage(block, 7),
+  videoHeading: getRowHTML(block, 8),
+  videoDescription: getRowHTML(block, 9),
+  playButtonLabel: getRowText(block, 10),
 
-  bannerHeading: getRowHTML(block, 12),
-  bannerDescription: getRowHTML(block, 13),
-  bannerCtaText: getRowText(block, 14),
-  bannerCtaUrl: getRowLink(block, 15),
+  // Banner fields
+  bannerHeading: getRowHTML(block, 11),
+  bannerDescription: getRowHTML(block, 12),
+  bannerCtaText: getRowText(block, 13),
+  bannerCtaUrl: getRowLink(block, 14),
 
+  // Shared field
   backgroundColor: getRowText(block, 15).toLowerCase(),
 };
 
@@ -189,33 +191,74 @@ function renderImageVariant(block, fields) {
 }
 
 // Render Video Showcase.
+
 function renderVideoVariant(block, fields) {
   const layout = document.createElement('div');
-
   layout.className = 'media-spotlight-content';
 
-  const media = createMedia(fields.posterImage);
+  const media = document.createElement('div');
+  media.className = 'media-spotlight-media';
+
+  const videoUrl = fields.videoUrl?.trim();
+
+  if (videoUrl) {
+    const isDirectVideo = /\.mp4(?:$|\?)/i.test(videoUrl);
+
+    if (isDirectVideo) {
+      const video = document.createElement('video');
+
+      video.className = 'media-spotlight-player';
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+
+      const poster = fields.posterImage?.querySelector('img');
+
+      if (poster?.src) {
+        video.poster = poster.src;
+      }
+
+      const source = document.createElement('source');
+      source.src = videoUrl;
+      source.type = 'video/mp4';
+
+      video.append(source);
+      media.append(video);
+    } else {
+      const iframe = document.createElement('iframe');
+
+      iframe.className = 'media-spotlight-iframe';
+      iframe.src = videoUrl;
+      iframe.title = 'Media Spotlight Video';
+      iframe.allow = 'fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.loading = 'lazy';
+
+      media.append(iframe);
+    }
+  } else if (fields.posterImage) {
+    media.append(fields.posterImage);
+  }
 
   const copy = createCopy(
     fields.videoHeading,
     fields.videoDescription,
   );
 
-  if (fields.videoUrl) {
-    const videoLink = document.createElement('a');
-
-    videoLink.className = 'media-spotlight-play';
-    videoLink.href = fields.videoUrl;
-    videoLink.target = '_blank';
-    videoLink.rel = 'noopener noreferrer';
-    videoLink.textContent = fields.playButtonLabel || 'Watch Video';
-
-    copy.append(videoLink);
+  if (fields.playButtonLabel && videoUrl) {
+    const link = document.createElement('a');
+    link.className = 'media-spotlight-play';
+    link.href = videoUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = fields.playButtonLabel;
+    copy.append(link);
   }
 
   layout.append(media, copy);
   block.append(layout);
 }
+
 
 // Render Text Banner.
 function renderBannerVariant(block, fields) {
