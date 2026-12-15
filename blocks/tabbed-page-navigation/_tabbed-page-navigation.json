@@ -42,17 +42,6 @@
             }
           ]
         },
-       {
-  "component": "container",
-  "name": "tabs",
-  "label": "Tab Configuration",
-  "multi": true,
-  "fields": [
-    { "component": "text", "name": "tabLabel", "label": "Tab Label", "valueType": "string", "required": true },
-    { "component": "text", "name": "tabUrl", "label": "Tab Page URL", "valueType": "string", "required": true },
-    { "component": "boolean", "name": "tabActive", "label": "Active Tab", "valueType": "boolean" }
-  ]
-},
         {
           "component": "richtext",
           "name": "heading",
@@ -78,6 +67,21 @@
           "name": "imageAlt",
           "label": "Image Alt Text",
           "valueType": "string"
+        },
+        {
+          "component": "select",
+          "name": "activeTabPosition",
+          "label": "Active Tab Position",
+          "valueType": "string",
+          "options": [
+            { "name": "Auto (match current page)", "value": "" },
+            { "name": "Tab 1", "value": "1" },
+            { "name": "Tab 2", "value": "2" },
+            { "name": "Tab 3", "value": "3" },
+            { "name": "Tab 4", "value": "4" },
+            { "name": "Tab 5", "value": "5" },
+            { "name": "Tab 6", "value": "6" }
+          ]
         }
       ]
     }

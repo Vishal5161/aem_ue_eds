@@ -16,28 +16,21 @@ function getTabEntries(tabField) {
   });
   if (currentGroup.length) groups.push(currentGroup);
 
-  const isBoolText = (el) => ['true', 'false'].includes(el.textContent.trim().toLowerCase());
-
   return groups.map((group) => {
-    const isActive = group.some((el) => el.textContent.trim().toLowerCase() === 'true');
-
     const labelElement = group.find(
-      (el) => !el.querySelector('a[href]') && el.textContent.trim() && !isBoolText(el),
+      (el) => !el.querySelector('a[href]') && el.textContent.trim(),
     );
-
     const link = group.map((el) => el.querySelector('a[href]')).find(Boolean);
 
     return {
       label: labelElement?.textContent.trim() || '',
       url: link?.getAttribute('href') || '',
-      isActive,
     };
   }).filter((tab) => tab.label && tab.url);
 }
 
 function appendAuthoredContent(target, source) {
   if (!source) return;
-
   [...source.childNodes].forEach((node) => {
     target.append(node.cloneNode(true));
   });
@@ -45,14 +38,14 @@ function appendAuthoredContent(target, source) {
 
 function getPagePath(url) {
   try {
-    const parsedUrl = new URL(url, window.location.origin);
-    return parsedUrl.pathname.replace(/\/+$/, '') || '/';
+    const { pathname } = new URL(url, window.location.origin);
+    return pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   } catch {
     return '';
   }
 }
 
-function decorateTabs(tabs, currentPath) {
+function decorateTabs(tabs, currentPath, activeIndex) {
   const navigation = document.createElement('nav');
   navigation.className = 'tabbed-page-navigation-tabs';
   navigation.setAttribute('aria-label', 'Related pages');
@@ -60,10 +53,7 @@ function decorateTabs(tabs, currentPath) {
   const list = document.createElement('ul');
   list.className = 'tabbed-page-navigation-list';
 
-  // If the author checked any tab, trust that. Otherwise fall back to URL matching.
-  const hasAuthoredActive = tabs.some((tab) => tab.isActive);
-
-  tabs.forEach((tab) => {
+  tabs.forEach((tab, index) => {
     const item = document.createElement('li');
     item.className = 'tabbed-page-navigation-item';
 
@@ -72,8 +62,9 @@ function decorateTabs(tabs, currentPath) {
     link.href = tab.url;
     link.textContent = tab.label;
 
-    const isActive = hasAuthoredActive
-      ? tab.isActive
+    // Author's choice wins; otherwise match the current page URL.
+    const isActive = activeIndex >= 0
+      ? index === activeIndex
       : getPagePath(tab.url) === currentPath;
 
     if (isActive) {
@@ -91,32 +82,26 @@ function decorateTabs(tabs, currentPath) {
 }
 
 export default function decorate(block) {
-    console.log('BEFORE DECORATION:', block.innerHTML);
-console.log('AUTHORED ROWS:', [...block.children].map((row, index) => ({
-  index,
-  html: row.innerHTML,
-  text: row.textContent.trim(),
-})));
   const rows = [...block.children];
 
-  // Read the authored fields before rebuilding the block.
   const tabs = getTabEntries(rows[0]);
   const heading = rows[1];
   const description = rows[2];
   const imageRow = rows[3];
   const imageAlt = rows[4]?.textContent.trim() || '';
+  const activePosition = parseInt(rows[5]?.textContent.trim(), 10);
+  const activeIndex = Number.isNaN(activePosition) ? -1 : activePosition - 1;
 
   const currentPath = getPagePath(window.location.pathname);
 
   const wrapper = document.createElement('div');
   wrapper.className = 'tabbed-page-navigation-layout';
 
-  // Left content section.
   const content = document.createElement('div');
   content.className = 'tabbed-page-navigation-content';
 
   if (tabs.length) {
-    content.append(decorateTabs(tabs, currentPath));
+    content.append(decorateTabs(tabs, currentPath, activeIndex));
   }
 
   if (heading) {
@@ -133,27 +118,21 @@ console.log('AUTHORED ROWS:', [...block.children].map((row, index) => ({
     content.append(descriptionContainer);
   }
 
-  // Right image section.
   const media = document.createElement('div');
   media.className = 'tabbed-page-navigation-media';
 
   const authoredImage = imageRow?.querySelector('picture, img');
 
   if (authoredImage) {
-    let picture;
-
-    if (authoredImage.tagName === 'PICTURE') {
-      picture = authoredImage.cloneNode(true);
-    } else {
-      picture = document.createElement('picture');
+    const picture = authoredImage.tagName === 'PICTURE'
+      ? authoredImage.cloneNode(true)
+      : Object.assign(document.createElement('picture'), {});
+    if (authoredImage.tagName !== 'PICTURE') {
       picture.append(authoredImage.cloneNode(true));
     }
 
     const image = picture.querySelector('img');
-
-    if (image && imageAlt) {
-      image.alt = imageAlt;
-    }
+    if (image && imageAlt) image.alt = imageAlt;
 
     media.append(picture);
   }
