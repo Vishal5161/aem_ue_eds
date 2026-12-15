@@ -17,6 +17,27 @@ function closeAllDropdowns(navSections, except = null) {
   });
 }
 
+function toggleMenu(nav, forceState = null) {
+  const currentlyExpanded = nav.getAttribute('aria-expanded') === 'true';
+  const expanded = forceState !== null ? forceState : !currentlyExpanded;
+  const button = nav.querySelector('.nav-hamburger button');
+  const navSections = getNavSections(nav);
+
+  nav.setAttribute('aria-expanded', String(expanded));
+
+  if (button) {
+    button.setAttribute('aria-expanded', String(expanded));
+    button.setAttribute(
+      'aria-label',
+      expanded ? 'Close navigation' : 'Open navigation',
+    );
+  }
+
+  document.body.style.overflowY = expanded && !isDesktop.matches ? 'hidden' : '';
+
+  if (!expanded) closeAllDropdowns(navSections);
+}
+
 function toggleDropdown(item, forceState = null) {
   const expanded = forceState !== null
     ? forceState
@@ -50,27 +71,6 @@ function handleDocumentKeydown(event) {
   }
 }
 
-function toggleMenu(nav, forceState = null) {
-  const currentlyExpanded = nav.getAttribute('aria-expanded') === 'true';
-  const expanded = forceState !== null ? forceState : !currentlyExpanded;
-  const button = nav.querySelector('.nav-hamburger button');
-  const navSections = getNavSections(nav);
-
-  nav.setAttribute('aria-expanded', String(expanded));
-
-  if (button) {
-    button.setAttribute('aria-expanded', String(expanded));
-    button.setAttribute(
-      'aria-label',
-      expanded ? 'Close navigation' : 'Open navigation',
-    );
-  }
-
-  document.body.style.overflowY = expanded && !isDesktop.matches ? 'hidden' : '';
-
-  if (!expanded) closeAllDropdowns(navSections);
-}
-
 function decorateTopBar(nav) {
   const topBar = nav.querySelector('.nav-top-bar');
   if (!topBar) return;
@@ -78,9 +78,7 @@ function decorateTopBar(nav) {
   const wrapper = topBar.querySelector('.default-content-wrapper') || topBar;
 
   // Add semantic classes to the existing authored components by their order.
-  const children = [...wrapper.children].filter((child) => {
-    return child.textContent.trim() || child.querySelector('img, a, input');
-  });
+  const children = [...wrapper.children].filter((child) => child.textContent.trim() || child.querySelector('img, a, input'));
 
   if (children[0]) children[0].classList.add('top-bar-logo');
   if (children[1]) children[1].classList.add('top-bar-search');
@@ -140,9 +138,9 @@ function decorateMainNavigation(nav) {
 
     item.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
-        const link = event.target.closest('a');
+        const focusedLink = event.target.closest('a');
 
-        if (event.target === item || link?.getAttribute('href') === '#') {
+        if (event.target === item || focusedLink?.getAttribute('href') === '#') {
           event.preventDefault();
           toggleDropdown(item);
         }
@@ -196,7 +194,7 @@ export default async function decorate(block) {
 
   // Prevent errors if the fragment has not yet been authored correctly.
   if (!nav.querySelector('.nav-top-bar') || !nav.querySelector('.nav-sections')) {
-    console.error(
+    throw new Error(
       'Header: expected two sections in /nav — top bar and main navigation.',
     );
   }

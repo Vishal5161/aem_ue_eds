@@ -1,80 +1,20 @@
-
-export default function decorate(block) {
-  // Read the selected variant.
-  const variant = getRowText(block, 0).toLowerCase() || 'image';
-
-const fields = {
-  // Image fields
-  image: getRowImage(block, 1),
-  imageHeading: getRowHTML(block, 2),
-  imageDescription: getRowHTML(block, 3),
-  imageCtaText: getRowText(block, 4),
-  imageCtaUrl: getRowLink(block, 5),
-
-  // Video fields
-  videoUrl: getRowLink(block, 6) || getRowText(block, 6),
-  posterImage: getRowImage(block, 7),
-  videoHeading: getRowHTML(block, 8),
-  videoDescription: getRowHTML(block, 9),
-  playButtonLabel: getRowText(block, 10),
-
-  // Banner fields
-  bannerHeading: getRowHTML(block, 11),
-  bannerDescription: getRowHTML(block, 12),
-  bannerCtaText: getRowText(block, 13),
-  bannerCtaUrl: getRowLink(block, 14),
-
-  // Shared field
-  backgroundColor: getRowText(block, 15).toLowerCase(),
-};
-
-console.log('Banner CTA Debug:', {
-  variant,
-  bannerCtaText: fields.bannerCtaText,
-  bannerCtaUrl: fields.bannerCtaUrl,
-});
-
-  // Remove original authored rows after extracting values.
-  block.replaceChildren();
-
-  // Apply block and variant classes.
-  block.classList.add('media-spotlight', `variant-${variant}`);
-
-  // Apply selected background color.
-  if (fields.backgroundColor) {
-    block.classList.add(`bg-${fields.backgroundColor}`);
-  }
-
-  // Render selected variant.
-  switch (variant) {
-    case 'image':
-      renderImageVariant(block, fields);
-      break;
-
-    case 'video':
-      renderVideoVariant(block, fields);
-      break;
-
-    case 'banner':
-      renderBannerVariant(block, fields);
-      break;
-
-    default:
-      block.textContent = `Unsupported Media Spotlight variant: ${variant}`;
-  }
-}
-
-// Get a row by index.
+/*
+ * Get a row by index.
+ */
 function getRow(block, index) {
   return block.children[index] || null;
 }
 
-// Get plain text from a row.
+/*
+ * Get plain text from a row.
+ */
 function getRowText(block, index) {
   return getRow(block, index)?.textContent?.trim() || '';
 }
 
-// Get HTML content from a row.
+/*
+ * Get HTML content from a row.
+ */
 function getRowHTML(block, index) {
   const row = getRow(block, index);
   const cell = row?.firstElementChild;
@@ -82,7 +22,10 @@ function getRowHTML(block, index) {
   return cell?.innerHTML?.trim() || '';
 }
 
-// Get link URL from a row.
+/*
+ * Get link URL from a row.
+ * Supports anchor elements and plain text URLs.
+ */
 function getRowLink(block, index) {
   const row = getRow(block, index);
 
@@ -94,7 +37,9 @@ function getRowLink(block, index) {
     || row.textContent.trim();
 }
 
-// Get image from a row.
+/*
+ * Get image from a row.
+ */
 function getRowImage(block, index) {
   const row = getRow(block, index);
   const picture = row?.querySelector('picture');
@@ -102,7 +47,9 @@ function getRowImage(block, index) {
   return picture?.cloneNode(true) || null;
 }
 
-// Create rich text content.
+/*
+ * Create rich text content.
+ */
 function createContent(html, className) {
   if (!html) return null;
 
@@ -113,13 +60,16 @@ function createContent(html, className) {
   return element;
 }
 
-// Create CTA button.
+/*
+ * Create CTA button.
+ */
 function createCTA(text, url) {
   if (!text?.trim() || !url?.trim()) {
     console.warn('Media Spotlight CTA missing:', {
       text,
       url,
     });
+
     return null;
   }
 
@@ -132,7 +82,9 @@ function createCTA(text, url) {
   return link;
 }
 
-// Create media container.
+/*
+ * Create media container.
+ */
 function createMedia(picture, altText = '') {
   const media = document.createElement('div');
 
@@ -151,7 +103,9 @@ function createMedia(picture, altText = '') {
   return media;
 }
 
-// Create heading and description container.
+/*
+ * Create heading and description container.
+ */
 function createCopy(heading, description) {
   const copy = document.createElement('div');
 
@@ -178,7 +132,9 @@ function createCopy(heading, description) {
   return copy;
 }
 
-// Render Image Showcase.
+/*
+ * Render Image Showcase.
+ */
 function renderImageVariant(block, fields) {
   const layout = document.createElement('div');
 
@@ -207,13 +163,16 @@ function renderImageVariant(block, fields) {
   block.append(layout);
 }
 
-// Render Video Showcase.
-
+/*
+ * Render Video Showcase.
+ */
 function renderVideoVariant(block, fields) {
   const layout = document.createElement('div');
+
   layout.className = 'media-spotlight-content';
 
   const media = document.createElement('div');
+
   media.className = 'media-spotlight-media';
 
   const videoUrl = fields.videoUrl?.trim();
@@ -236,6 +195,7 @@ function renderVideoVariant(block, fields) {
       }
 
       const source = document.createElement('source');
+
       source.src = videoUrl;
       source.type = 'video/mp4';
 
@@ -264,11 +224,13 @@ function renderVideoVariant(block, fields) {
 
   if (fields.playButtonLabel && videoUrl) {
     const link = document.createElement('a');
+
     link.className = 'media-spotlight-play';
     link.href = videoUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = fields.playButtonLabel;
+
     copy.append(link);
   }
 
@@ -276,8 +238,9 @@ function renderVideoVariant(block, fields) {
   block.append(layout);
 }
 
-
-// Render Text Banner.
+/*
+ * Render Text Banner.
+ */
 function renderBannerVariant(block, fields) {
   const content = document.createElement('div');
 
@@ -311,4 +274,74 @@ function renderBannerVariant(block, fields) {
   }
 
   block.append(content);
+}
+
+/*
+ * Main decoration function.
+ */
+export default function decorate(block) {
+  // Read the selected variant.
+  const variant = getRowText(block, 0).toLowerCase() || 'image';
+
+  // Extract all authored fields before removing original rows.
+  const fields = {
+    // Image fields.
+    image: getRowImage(block, 1),
+    imageHeading: getRowHTML(block, 2),
+    imageDescription: getRowHTML(block, 3),
+    imageCtaText: getRowText(block, 4),
+    imageCtaUrl: getRowLink(block, 5),
+
+    // Video fields.
+    videoUrl: getRowLink(block, 6) || getRowText(block, 6),
+    posterImage: getRowImage(block, 7),
+    videoHeading: getRowHTML(block, 8),
+    videoDescription: getRowHTML(block, 9),
+    playButtonLabel: getRowText(block, 10),
+
+    // Banner fields.
+    bannerHeading: getRowHTML(block, 11),
+    bannerDescription: getRowHTML(block, 12),
+    bannerCtaText: getRowText(block, 13),
+    bannerCtaUrl: getRowLink(block, 14),
+
+    // Shared field.
+    backgroundColor: getRowText(block, 15).toLowerCase(),
+  };
+
+  // Debug banner CTA values.
+  console.log('Banner CTA Debug:', {
+    variant,
+    bannerCtaText: fields.bannerCtaText,
+    bannerCtaUrl: fields.bannerCtaUrl,
+  });
+
+  // Remove original authored rows.
+  block.replaceChildren();
+
+  // Apply block and variant classes.
+  block.classList.add('media-spotlight', `variant-${variant}`);
+
+  // Apply selected background color.
+  if (fields.backgroundColor) {
+    block.classList.add(`bg-${fields.backgroundColor}`);
+  }
+
+  // Render selected variant.
+  switch (variant) {
+    case 'image':
+      renderImageVariant(block, fields);
+      break;
+
+    case 'video':
+      renderVideoVariant(block, fields);
+      break;
+
+    case 'banner':
+      renderBannerVariant(block, fields);
+      break;
+
+    default:
+      block.textContent = `Unsupported Media Spotlight variant: ${variant}`;
+  }
 }
