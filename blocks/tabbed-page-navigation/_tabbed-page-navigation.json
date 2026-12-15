@@ -34,11 +34,11 @@
               "required": true
             },
             {
-              "component": "aem-content",
-              "name": "tabUrl",
-              "label": "Tab Page URL",
-              "valueType": "string",
-              "required": true
+                "component": "text",
+                "name": "tabUrl",
+                "label": "Tab Page URL",
+                "valueType": "string",
+                "required": true
             }
           ]
         },

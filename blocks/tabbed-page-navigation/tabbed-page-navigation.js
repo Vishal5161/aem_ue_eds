@@ -100,6 +100,12 @@ function decorateTabs(tabs, currentPath) {
 }
 
 export default function decorate(block) {
+    console.log('BEFORE DECORATION:', block.innerHTML);
+console.log('AUTHORED ROWS:', [...block.children].map((row, index) => ({
+  index,
+  html: row.innerHTML,
+  text: row.textContent.trim(),
+})));
   const rows = [...block.children];
 
   // Read the authored fields before rebuilding the block.

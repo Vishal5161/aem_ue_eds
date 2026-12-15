@@ -621,7 +621,7 @@
             "required": true
           },
           {
-            "component": "aem-content",
+            "component": "text",
             "name": "tabUrl",
             "label": "Tab Page URL",
             "valueType": "string",
