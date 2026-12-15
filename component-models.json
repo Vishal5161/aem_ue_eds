@@ -603,5 +603,58 @@
         "valueType": "string"
       }
     ]
+  },
+  {
+    "id": "tabbed-page-navigation",
+    "fields": [
+      {
+        "component": "container",
+        "name": "tabs",
+        "label": "Tab Configuration",
+        "multi": true,
+        "fields": [
+          {
+            "component": "text",
+            "name": "tabLabel",
+            "label": "Tab Label",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "component": "aem-content",
+            "name": "tabUrl",
+            "label": "Tab Page URL",
+            "valueType": "string",
+            "required": true
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "heading",
+        "label": "Page Heading",
+        "valueType": "string",
+        "required": true
+      },
+      {
+        "component": "richtext",
+        "name": "description",
+        "label": "Page Description",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "name": "image",
+        "label": "Right Side Image",
+        "valueType": "string",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "name": "imageAlt",
+        "label": "Image Alt Text",
+        "valueType": "string"
+      }
+    ]
   }
 ]
