@@ -34,14 +34,25 @@
               "required": true
             },
             {
-                "component": "text",
-                "name": "tabUrl",
-                "label": "Tab Page URL",
-                "valueType": "string",
-                "required": true
+              "component": "text",
+              "name": "tabUrl",
+              "label": "Tab Page URL",
+              "valueType": "string",
+              "required": true
             }
           ]
         },
+       {
+  "component": "container",
+  "name": "tabs",
+  "label": "Tab Configuration",
+  "multi": true,
+  "fields": [
+    { "component": "text", "name": "tabLabel", "label": "Tab Label", "valueType": "string", "required": true },
+    { "component": "text", "name": "tabUrl", "label": "Tab Page URL", "valueType": "string", "required": true },
+    { "component": "boolean", "name": "tabActive", "label": "Active Tab", "valueType": "boolean" }
+  ]
+},
         {
           "component": "richtext",
           "name": "heading",

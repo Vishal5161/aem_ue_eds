@@ -1,22 +1,29 @@
 
+/* Main block */
 .tabbed-page-navigation {
-    display: block;
+  display: block;
   width: 100%;
+  min-width: 0;
   max-width: none;
-  padding: 48px 0;
+  margin: 0;
+  padding: 140px 0;
+  box-sizing: border-box;
 }
 
-.tabbed-page-navigation-wrapper {
+/* Internal two-column layout */
+.tabbed-page-navigation-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 48px;
   width: 100%;
+  min-width: 0;
   max-width: none;
   margin: 0;
   box-sizing: border-box;
 }
 
+/* Columns */
 .tabbed-page-navigation-content,
 .tabbed-page-navigation-media {
   width: 100%;
@@ -24,14 +31,7 @@
   box-sizing: border-box;
 }
 
-/* Left content */
-
-/* .tabbed-page-navigation-content {
-  min-width: 0;
-} */
-
-/* Tab navigation */
-
+/* Tabs */
 .tabbed-page-navigation-tabs {
   margin-bottom: 32px;
 }
@@ -47,7 +47,6 @@
 }
 
 .tabbed-page-navigation-item {
-  position: relative;
   display: flex;
   align-items: center;
 }
@@ -73,11 +72,7 @@
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.tabbed-page-navigation-link:hover {
-  color: #c43d50;
-  border-bottom-color: #c43d50;
-}
-
+.tabbed-page-navigation-link:hover,
 .tabbed-page-navigation-link.active {
   color: #c43d50;
   border-bottom-color: #c43d50;
@@ -89,7 +84,6 @@
 }
 
 /* Heading */
-
 .tabbed-page-navigation-heading {
   margin-bottom: 20px;
   color: #164c70;
@@ -106,7 +100,6 @@
 }
 
 /* Description */
-
 .tabbed-page-navigation-description {
   color: #41677d;
   font-size: 17px;
@@ -117,13 +110,7 @@
   margin: 0 0 16px;
 }
 
-/* Right image */
-
-.tabbed-page-navigation-media {
-  height: auto;
-  object-fit: cover;
-}
-
+/* Image */
 .tabbed-page-navigation-media picture,
 .tabbed-page-navigation-media img {
   display: block;
@@ -136,9 +123,8 @@
 }
 
 /* Tablet */
-
 @media (max-width: 900px) {
-  .tabbed-page-navigation-wrapper {
+  .tabbed-page-navigation-layout {
     gap: 28px;
   }
 
@@ -152,9 +138,12 @@
 }
 
 /* Mobile */
-
 @media (max-width: 600px) {
-  .tabbed-page-navigation-wrapper {
+  .tabbed-page-navigation {
+    padding: 32px 0;
+  }
+
+  .tabbed-page-navigation-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }

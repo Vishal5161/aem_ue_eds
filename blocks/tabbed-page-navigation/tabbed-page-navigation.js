@@ -1,28 +1,12 @@
 function getTabEntries(tabField) {
   if (!tabField) return [];
 
-  const listItems = [...tabField.querySelectorAll('li')];
+  const container = tabField.firstElementChild || tabField;
 
-  // Handle composite multi-fields rendered as list items.
-  if (listItems.length) {
-    return listItems.map((item) => {
-      const link = item.querySelector('a[href]');
-      const labelContent = item.cloneNode(true);
-
-      labelContent.querySelectorAll('a').forEach((anchor) => anchor.remove());
-
-      return {
-        label: labelContent.textContent.trim() || link?.textContent.trim() || '',
-        url: link?.getAttribute('href') || '',
-      };
-    }).filter((tab) => tab.label && tab.url);
-  }
-
-  // Handle composite multi-fields rendered with horizontal separators.
   const groups = [];
   let currentGroup = [];
 
-  [...tabField.children].forEach((child) => {
+  [...container.children].forEach((child) => {
     if (child.tagName === 'HR') {
       if (currentGroup.length) groups.push(currentGroup);
       currentGroup = [];
@@ -30,21 +14,23 @@ function getTabEntries(tabField) {
       currentGroup.push(child);
     }
   });
-
   if (currentGroup.length) groups.push(currentGroup);
 
+  const isBoolText = (el) => ['true', 'false'].includes(el.textContent.trim().toLowerCase());
+
   return groups.map((group) => {
-    const wrapper = document.createElement('div');
-    group.forEach((element) => wrapper.append(element.cloneNode(true)));
+    const isActive = group.some((el) => el.textContent.trim().toLowerCase() === 'true');
 
-    const link = wrapper.querySelector('a[href]');
-    const labelContent = wrapper.cloneNode(true);
+    const labelElement = group.find(
+      (el) => !el.querySelector('a[href]') && el.textContent.trim() && !isBoolText(el),
+    );
 
-    labelContent.querySelectorAll('a').forEach((anchor) => anchor.remove());
+    const link = group.map((el) => el.querySelector('a[href]')).find(Boolean);
 
     return {
-      label: labelContent.textContent.trim() || link?.textContent.trim() || '',
+      label: labelElement?.textContent.trim() || '',
       url: link?.getAttribute('href') || '',
+      isActive,
     };
   }).filter((tab) => tab.label && tab.url);
 }
@@ -74,6 +60,9 @@ function decorateTabs(tabs, currentPath) {
   const list = document.createElement('ul');
   list.className = 'tabbed-page-navigation-list';
 
+  // If the author checked any tab, trust that. Otherwise fall back to URL matching.
+  const hasAuthoredActive = tabs.some((tab) => tab.isActive);
+
   tabs.forEach((tab) => {
     const item = document.createElement('li');
     item.className = 'tabbed-page-navigation-item';
@@ -83,7 +72,9 @@ function decorateTabs(tabs, currentPath) {
     link.href = tab.url;
     link.textContent = tab.label;
 
-    const isActive = getPagePath(tab.url) === currentPath;
+    const isActive = hasAuthoredActive
+      ? tab.isActive
+      : getPagePath(tab.url) === currentPath;
 
     if (isActive) {
       item.classList.add('active');
@@ -118,7 +109,7 @@ console.log('AUTHORED ROWS:', [...block.children].map((row, index) => ({
   const currentPath = getPagePath(window.location.pathname);
 
   const wrapper = document.createElement('div');
-  wrapper.className = 'tabbed-page-navigation-wrapper';
+  wrapper.className = 'tabbed-page-navigation-layout';
 
   // Left content section.
   const content = document.createElement('div');
