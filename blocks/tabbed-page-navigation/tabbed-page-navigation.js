@@ -88,8 +88,7 @@ export default function decorate(block) {
   const heading = rows[1];
   const description = rows[2];
   const imageRow = rows[3];
-  const imageAlt = rows[4]?.textContent.trim() || '';
-  const activePosition = parseInt(rows[5]?.textContent.trim(), 10);
+  const activePosition = parseInt(rows[4]?.textContent.trim(), 10);
   const activeIndex = Number.isNaN(activePosition) ? -1 : activePosition - 1;
 
   const currentPath = getPagePath(window.location.pathname);
@@ -123,19 +122,18 @@ export default function decorate(block) {
 
   const authoredImage = imageRow?.querySelector('picture, img');
 
-  if (authoredImage) {
-    const picture = authoredImage.tagName === 'PICTURE'
-      ? authoredImage.cloneNode(true)
-      : Object.assign(document.createElement('picture'), {});
-    if (authoredImage.tagName !== 'PICTURE') {
-      picture.append(authoredImage.cloneNode(true));
-    }
+if (authoredImage) {
+  let picture = authoredImage;
 
-    const image = picture.querySelector('img');
-    if (image && imageAlt) image.alt = imageAlt;
-
-    media.append(picture);
+  if (authoredImage.tagName !== 'PICTURE') {
+    picture = document.createElement('picture');
+    picture.append(authoredImage.cloneNode(true));
+  } else {
+    picture = authoredImage.cloneNode(true);
   }
+
+  media.append(picture);
+}
 
   wrapper.append(content, media);
 
